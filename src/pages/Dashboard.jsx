@@ -14,9 +14,34 @@ function Dashboard() {
     return savedNotes ? JSON.parse(savedNotes) : [];
   });
 
+  const [tips, setTips] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   useEffect(() => {
     localStorage.setItem("learnhub_notes", JSON.stringify(notes));
   }, [notes]);
+
+  useEffect(() => {
+    async function fetchTips() {
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/posts?_limit=3"
+        );
+        if (!response.ok) {
+          throw new Error("Failed to load study tips.");
+        }
+        const data = await response.json();
+        setTips(data);
+      } catch (err) {
+        setError(err.message || "Could not load study tips.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTips();
+  }, []);
 
   function handleAddNote(e) {
     e.preventDefault();
@@ -145,6 +170,30 @@ function Dashboard() {
               </p>
             )}
           </div>
+        </div>
+
+        <div className="tips-section">
+          <div className="section-header">
+            <h2 className="section-title">Daily Study Tips</h2>
+            <p className="section-subtitle">
+              Fresh reading tips fetched for your daily study routine.
+            </p>
+          </div>
+
+          {loading ? (
+            <p className="tips-status">Loading study tips...</p>
+          ) : error ? (
+            <p className="tips-error">{error}</p>
+          ) : (
+            <div className="tips-grid">
+              {tips.map((tip) => (
+                <div key={tip.id} className="tip-card">
+                  <h3 className="tip-title">{tip.title}</h3>
+                  <p className="tip-body">{tip.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
